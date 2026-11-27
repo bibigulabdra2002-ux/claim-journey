@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Путь заявки</title>
+  <meta name="description" content="Прототип сопровождения клиента от страхового случая до выплаты: трекер клиента, пульт сотрудника, контроль руководителя и отчёты. Все данные вымышлены.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>Путь заявки</h1>
+      <p class="sub">Сопровождение клиента от страхового случая до выплаты · прототип · все данные вымышлены</p>
+    </div>
+    <div class="case-badge">Дело <strong id="caseNumber"></strong></div>
+  </header>
+
+  <main class="layout">
+    <!-- 1. Телефон клиента -->
+    <section class="pane" aria-labelledby="h-client">
+      <h2 id="h-client">Телефон клиента</h2>
+      <div class="phone">
+        <div class="phone-notch"></div>
+        <div class="phone-screen">
+          <div class="tracker-head">
+            <div class="muted small">Страховой случай · <span id="cPolicy"></span></div>
+            <div class="tracker-number" id="cNumber"></div>
+            <div class="current-stage" id="cCurrent"></div>
+          </div>
+
+          <div class="specialist" id="cSpecialist"></div>
+
+          <div class="ptabs" role="tablist">
+            <button class="ptab active" data-ptab="track" role="tab">Этапы</button>
+            <button class="ptab" data-ptab="sms" role="tab">SMS <span class="cnt" id="cntSms"></span></button>
+            <button class="ptab" data-ptab="wa" role="tab">WhatsApp <span class="cnt" id="cntWa"></span></button>
+            <button class="ptab" data-ptab="email" role="tab">Email <span class="cnt" id="cntEmail"></span></button>
+          </div>
+
+          <div class="ptab-body" data-pbody="track">
+            <ol class="timeline" id="cTimeline"></ol>
+            <div class="upload card-soft">
+              <div class="upload-title">Загрузить документы</div>
+              <label class="file-btn">Выбрать файлы
+                <input type="file" id="cUpload" multiple>
+              </label>
+              <ul class="uploaded" id="cUploaded"></ul>
+            </div>
+            <div class="rating card-soft" id="cRating" hidden>
+              <div class="upload-title">Оцените нашу работу</div>
+              <div class="stars" id="cStars"></div>
+              <div class="muted small" id="cRatingNote"></div>
+            </div>
+            <div class="memos" id="cMemos"></div>
+          </div>
+          <div class="ptab-body" data-pbody="sms" hidden><div class="msgs" id="cSms"></div></div>
+          <div class="ptab-body" data-pbody="wa" hidden><div class="msgs wa" id="cWa"></div></div>
+          <div class="ptab-body" data-pbody="email" hidden><div class="msgs" id="cEmail"></div></div>
+
+          <p class="mask-note">Трекер по ссылке показывает маскированные данные: счёт — последние 4 цифры, email — частично.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Пульт сотрудника -->
+    <section class="pane" aria-labelledby="h-staff">
+      <h2 id="h-staff">Пульт сотрудника</h2>
+      <div class="card">
+        <div class="field">
+          <span class="label">Сценарий</span>
+          <div class="seg" id="sScenario">
+            <button data-v="normal">Обычный</button>
+            <button data-v="docs">Нужны документы</button>
+            <button data-v="refusal">Отказ</button>
+          </div>
+          <div class="hint" id="sScenarioHint"></div>
+        </div>
+        <div class="field">
+          <span class="label">Получатель выплаты</span>
+          <div class="seg" id="sRecipient">
+            <button data-v="beneficiary">Выгодоприобретатель</button>
+            <button data-v="heirs">Наследники</button>
+            <button data-v="bank">Банк-залогодержатель</button>
+          </div>
+          <div class="hint" id="sRecipientHint"></div>
+        </div>
+
+        <div class="stage-now" id="sNow"></div>
+
+        <div class="actions">
+          <button class="btn primary" id="btnNext">Следующий этап →</button>
+          <button class="btn" id="btnShift">Сдвинуть срок</button>
+          <button class="btn ghost" id="btnReset">Начать заново</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Журнал дела</h3>
+        <ol class="journal" id="sJournal"></ol>
+      </div>
+    </section>
+
+    <!-- 3. Контроль руководителя -->
+    <section class="pane pane-wide" aria-labelledby="h-mgr">
+      <h2 id="h-mgr">Контроль руководителя <span class="muted small">клиент не видит</span></h2>
+
+      <div class="card">
+        <div class="row-between">
+          <h3>Контрольные точки по делу</h3>
+          <label class="toggle"><input type="checkbox" id="mReserveDelay"> Смоделировать просрочку резерва <span class="muted small">(до этапа 2)</span></label>
+        </div>
+        <div class="signals" id="mSignals"></div>
+        <div class="cps" id="mCheckpoints"></div>
+        <p class="hint">Статусы: <b>В срок</b>, <b>Под угрозой</b> (осталось меньше 25% срока), <b>Просрочено</b>. Нормативы примерные — подлежат утверждению.</p>
+      </div>
+
+      <div class="card">
+        <div class="rtabs" role="tablist">
+          <button class="rtab active" data-rtab="r1">1. Созданные заявки</button>
+          <button class="rtab" data-rtab="r2">2. Осуществлённые выплаты</button>
+          <button class="rtab" data-rtab="r3">3. Контроль руководителя</button>
+        </div>
+        <div class="rbody" data-rbody="r1"></div>
+        <div class="rbody" data-rbody="r2" hidden></div>
+        <div class="rbody" data-rbody="r3" hidden></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">Прототип по PRD «Сопровождение клиента от страхового случая до выплаты», v1.0. Сроки и нормативы примерные. Все имена, суммы и реквизиты вымышлены.</footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
